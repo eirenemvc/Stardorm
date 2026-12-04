@@ -262,9 +262,9 @@ app.post('/api/expenses',auth('dormer'),(req,res)=>{const b=req.body;
   db.exp.push({id:uid(),userId:req.u.id,name:b.name.trim(),amount:+b.amount,date:b.date,category:b.category});save();res.json({ok:1})});
 app.delete('/api/expenses/:id',auth('dormer'),(req,res)=>{db.exp=db.exp.filter(e=>!(e.id===req.params.id&&e.userId===req.u.id));save();res.json({ok:1})});
 
-if(!db.users.length){ // demo data: marielle@email.com / sofia@email.com, password demo123
+if(!db.users.length){ // demo data: juan@email.com / sofia@email.com, password demo123
   const off=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
-  const L=mkUser({role:'landlord',name:'Marielle Coderes',email:'marielle@email.com',phone:'+639171234567'},'demo123');
+  const L=mkUser({role:'landlord',name:'Juan Delacruz',email:'juan@email.com',phone:'+639171234567'},'demo123');
   const D={id:uid(),landlordId:L.id,name:'Lavender House',address:'24 Maginhawa Street, Diliman, Quezon City',type:'Student dormitory',rooms:mkRooms(16),capacity:3,rent:4500,contact:L.phone,code:code()};
   db.dorms.push(D);L.dormId=D.id;
   const T=['Sofia Reyes','Nathan Cruz','Isabella Santos','Ethan Garcia'].map((n,i)=>mkUser({role:'dormer',name:n,email:n.split(' ')[0].toLowerCase()+'@email.com',phone:'+639171110000',org:'UP Diliman',dormId:D.id,room:D.rooms[i],allowance:10000},'demo123'));
