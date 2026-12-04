@@ -30,7 +30,7 @@ const load=()=>{
   const rm=rows('rooms').sort((a,b)=>a.pos-b.pos),sc=rows('shared_contribs');
   db.dorms=rows('dorms').map(d=>({...d,rooms:rm.filter(r=>r.dormId===d.id).map(r=>r.name)}));
   db.shared=rows('shared').map(s=>({...s,contribs:sc.filter(c=>c.sharedId===s.id).map(({sharedId,...c})=>c)}));
-  // tidy up anything left dangling after rows were deleted by hand in the SQL editor
+
   const has=(a,id)=>a.some(x=>x.id===id);
   db.dorms=db.dorms.filter(d=>has(db.users,d.landlordId));
   db.users.forEach(u=>{if(u.dormId&&!has(db.dorms,u.dormId)){u.dormId=null;u.room=null}});
@@ -96,7 +96,7 @@ app.post('/api/register',(req,res)=>{const b=req.body||{},role=b.role,email=Stri
   if(role==='landlord'){const d={id:uid(),landlordId:u.id,name:b.dormName.trim(),address:b.address.trim(),type:b.type||'Student dormitory',rooms:mkRooms(+b.rooms),capacity:+b.capacity,rent:+b.rent,contact:u.phone,code:code()};db.dorms.push(d);u.dormId=d.id}
   save();res.json(login(u))});
 app.post('/api/login',(req,res)=>{const b=req.body||{},u=db.users.find(x=>x.email===String(b.email||'').trim().toLowerCase()&&x.role===b.role);
-  if(!u||!crypto.timingSafeEqual(Buffer.from(hp(String(b.password||''),u.salt)),Buffer.from(u.hash)))return err(res,'Email or password is incorrect for this account type',401);
+  if(!u||!crypto.timingSafeEqual(Buffer.from(hp(String(b.password||''),u.salt)),Buffer.from(u.hash)))return err(res,'Incorrect email or password. Please check your account type too.',401);
   res.json(login(u))});
 app.get('/api/me',auth(),(req,res)=>res.json(pub(req.u)));
 app.put('/api/me',auth(),(req,res)=>{const name=String(req.body.name||'').trim(),phone=String(req.body.phone||'').trim();
@@ -161,7 +161,7 @@ app.put('/api/tenants/:id',...A('landlord'),(req,res)=>{const t=tenantsOf(req.do
 app.delete('/api/tenants/:id',...A('landlord'),(req,res)=>{const t=tenantsOf(req.dorm).find(x=>x.id===req.params.id);if(!t)return err(res,'Tenant not found',404);t.dormId=null;t.room=null;save();res.json({ok:1})});
 
 /* ---- Payment reminders: landlord presses Notify, the dormer sees it in Notifications ---- */
-const REMIND_GAP=60*60*1000; // one reminder per dormer per hour (change this number to taste)
+const REMIND_GAP=60*60*1000; // one reminder per dormer per hour 
 const remind=(d,t,from)=>{const o=db.bills.filter(b=>b.dormId===d.id&&['unpaid','overdue'].includes(st(b,t.id)));
   if(!o.length)return t.name+' has nothing unpaid or overdue';
   const last=Math.max(0,...db.reminders.filter(r=>r.userId===t.id&&r.dormId===d.id).map(r=>Date.parse(r.at)));
