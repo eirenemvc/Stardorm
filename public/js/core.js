@@ -4,7 +4,7 @@ let token = localStorage.getItem('sd_tok');
 let me = null;
 let myDorm = null;
 let chosenRole = 'dormer';
-let actions = {}; // click handlers for the current page, keyed by data-act
+let actions = {}; 
 const activeTab = {};
 const VIEWS = { landlord: {}, dormer: {} };
 
@@ -95,7 +95,7 @@ const options = (list, selected) =>
 
 const detail = (label, value) => `<div class="detail"><span>${label}</span>${esc(value)}</div>`;
 
-/* A bar chart with gridlines. items: [{ label, value }] */
+/* bar chart with gridlines. items: [{ label, value }] */
 function barChart(items) {
   const step = Math.pow(10, Math.floor(Math.log10(Math.max(...items.map((i) => i.value), 1000))));
   const max = Math.ceil(Math.max(...items.map((i) => i.value), 1000) / step) * step;
