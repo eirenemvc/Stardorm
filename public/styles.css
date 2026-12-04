@@ -2032,3 +2032,10 @@ td .select-sm {
   align-items: center;
   gap: 8px;
 }
+
+/* gap sa abuilding*/
+@media (min-width: 1200px) {
+  .hero > div:first-child {
+    padding-left: calc(18vw - 145px);
+  }
+}
